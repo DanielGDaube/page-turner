@@ -94,3 +94,35 @@ SELECT b.title, COUNT(r.book_id) AS Reviews FROM books b
 LEFT JOIN reviews r ON b.book_id = r.book_id
 GROUP BY b.book_id
 ORDER BY COUNT(b.book_id) DESC LIMIT 1;
+
+-- Q26
+SELECT b.title, SUM(o.quantity) AS CopiesSold FROM books b
+LEFT JOIN order_items o ON b.book_id = o.book_id
+GROUP BY b.book_id
+ORDER BY SUM(o.quantity) DESC LIMIT 1;
+
+-- Q27
+SELECT g.name, SUM((o.quantity * o.unit_price)) AS Revenue FROM genres g
+INNER JOIN books b ON g.genre_id = b.genre_id
+INNER JOIN order_items o ON b.book_id = o.book_id
+GROUP BY g.genre_id
+ORDER BY Revenue DESC;
+
+-- Q28 Customers with no orders are still displayed
+SELECT CONCAT(c.first_name, " ", c.last_name) AS Customer, SUM((oi.quantity * oi.unit_price)) AS TotalSpent FROM customers c
+LEFT JOIN orders o ON c.customer_id = o.customer_id
+LEFT JOIN order_items oi ON o.order_id = oi.order_id
+GROUP BY c.customer_id
+ORDER BY TotalSpent DESC;
+
+-- Q29
+SELECT CONCAT(a.first_name, " ", a.last_name) AS Author, ROUND(AVG(r.rating),1) AS AuthorRating FROM authors a
+INNER JOIN books b ON a.author_id = b.author_id
+INNER JOIN reviews r ON b.book_id = r.book_id
+GROUP BY a.author_id;
+
+-- Q30
+SELECT g.name, ANY_VALUE(title) AS BookTitle, MAX(b.price) AS price FROM genres g
+INNER JOIN books b ON g.genre_id = b.genre_id
+GROUP BY b.genre_id
+ORDER BY MAX(b.price) DESC;
